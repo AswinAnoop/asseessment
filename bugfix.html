@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<ul id="list"></ul>
+<button id="add">Add Item</button>
+
+<script>
+document.getElementById("add").onclick = function() {
+    let li = document.createElement("li");
+    li.innerText = "Item";
+    document.getElementById("list").append(li);
+}
+</script>
+
+</body>
+</html>

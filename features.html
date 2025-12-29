@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Services Management</title>
+    <style>
+      :root {
+        --purple: #7b3fe4;
+        --purple-600: #6a34d6;
+        --bg: #faf8ff;
+        --muted: #6b6b6b;
+        --card: #ffffff;
+        --danger: #e94b4b;
+        --success: #2db85b;
+        --glass: rgba(123, 63, 228, 0.06);
+        --radius: 12px;
+        --shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg), #fff);
+        color: #232323;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 28px auto;
+        padding: 18px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #232323;
+        margin: 0;
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      /* Spinner center */
+      .spinner-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 240px;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 5px solid #eee;
+        border-top-color: var(--purple);
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Table */
+      .services-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+      .thead {
+        display: table-header-group;
+        background: transparent;
+      }
+      .thead th {
+        padding: 10px 8px;
+        text-align: left;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        border-bottom: 1px solid #f0edf8;
+      }
+      .tbody tr {
+        border-bottom: 1px dashed #f0edf8;
+      }
+      td,
+      th {
+        vertical-align: middle;
+      }
+      .row {
+        display: table-row;
+      }
+      .cell {
+        display: table-cell;
+        padding: 10px 8px;
+      }
+      .input,
+      .select-input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        background: #fff;
+      }
+      .select-wrap {
+        position: relative;
+      }
+      .search-list {
+        position: absolute;
+        z-index: 60;
+        left: 0;
+        right: 0;
+        top: 44px;
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        max-height: 240px;
+        overflow: auto;
+        box-shadow: 0 8px 22px rgba(20, 10, 60, 0.06);
+      }
+      .search-item {
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+      .search-item:hover {
+        background: var(--glass);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .small {
+        font-size: 13px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 0;
+        background: var(--purple);
+        color: white;
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--purple);
+        border: 1px solid #efe5ff;
+      }
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: inline-grid;
+        place-items: center;
+        border: 1px solid #eee;
+        background: #fff;
+        cursor: pointer;
+      }
+      .icon-btn[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .add-last {
+        background: linear-gradient(90deg, var(--purple), var(--purple-600));
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .totals {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .tot-card {
+        background: linear-gradient(180deg, rgba(123, 63, 228, 0.05), #fff);
+        padding: 10px;
+        border-radius: 10px;
+        min-width: 150px;
+      }
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+      }
+      .modal {
+        width: 100%;
+        max-width: 600px;
+        background: white;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+      }
+      .modal h3 {
+        margin: 0 0 12px 0;
+      }
+      .row-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      /* Mobile responsive */
+      @media (max-width: 1024px) {
+        .container {
+          padding: 12px;
+        }
+        .modal {
+          margin: 12px;
+        }
+      }
+      @media (max-width: 1023px) {
+        .thead th:nth-child(6),
+        .thead th:nth-child(7) {
+          display: table-cell;
+        } /* keep visible */
+      }
+      @media (max-width: 770px) {
+        .thead {
+          display: none;
+        }
+        .row {
+          display: block;
+          padding: 12px;
+          border-radius: 12px;
+          margin-bottom: 10px;
+          background: linear-gradient(180deg, #fff, #fcfbff);
+        }
+        .cell {
+          display: block;
+          padding: 6px 0;
+        }
+        .cell[data-label]:before {
+          content: attr(data-label) " : ";
+          font-weight: 700;
+          color: var(--muted);
+          display: inline-block;
+          width: 110px;
+        }
+      }
+
+      /* Toasts */
+      .toasts {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 18px;
+        z-index: 400;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+      .toast {
+        min-width: 240px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: white;
+        box-shadow: 0 8px 30px rgba(20, 10, 60, 0.08);
+      }
+      .toast.success {
+        background: var(--success);
+      }
+      .toast.error {
+        background: var(--danger);
+      }
+      /* Tiny tooltip for delete blocked */
+      .tooltip {
+        position: relative;
+      }
+      .tooltip[data-tooltip]:hover:after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(100% + 8px);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 6px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 500;
+      }
+
+      /* small helpers */
+      .muted-block {
+        color: var(--muted);
+      }
+      .right {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .italic {
+        font-style: italic;
+        color: var(--muted);
+      }
+      .danger {
+        color: var(--danger);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Services</h1>
+      </header>
+
+      <div id="mainCard" class="card">
+        <div id="loading" class="spinner-wrap">
+          <div class="spinner" aria-hidden="true"></div>
+        </div>
+
+        <div id="app" style="display: none">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 12px;
+            "
+          >
+            <div class="muted">
+              JobCard: <span id="jobCardLabel" class="muted-block"></span>
+            </div>
+            <div class="right">
+              <button id="saveNow" class="btn ghost">Save Now</button>
+              <button id="addRowBtn" class="add-last">+ Add Row</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; margin-top: 12px">
+            <table class="services-table" aria-label="Services Table">
+              <thead class="thead">
+                <tr class="row">
+                  <th class="cell">Task</th>
+                  <th class="cell">Description</th>
+                  <th class="cell">Est Hrs</th>
+                  <th class="cell">Est Amt</th>
+                  <th class="cell">RT Hrs</th>
+                  <th class="cell">OT Hrs</th>
+                  <th class="cell">Act Hrs</th>
+                  <th class="cell">Act Amt</th>
+                  <th class="cell">Action</th>
+                </tr>
+              </thead>
+              <tbody id="rows" class="tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="totals" id="totalsWrap" aria-hidden="false">
+            <div class="tot-card">
+              <div class="small muted">Total Est Hrs</div>
+              <div id="totalEstHrs">0.00</div>
+            </div>
+            <div class="tot-card">
+              <div class="small muted">Total RT Hrs</div>
+              <div id="totalRTHrs">0.00</div>
+            </div>
+            <div class="tot-card">
+              <div class="small muted">Total OT Hrs</div>
+              <div id="totalOTHrs">0.00</div>
+            </div>
+            <div class="tot-card">
+              <div class="small muted">Total Actual Hrs</div>
+              <div id="totalActualHrs">0.00</div>
+            </div>
+            <div class="tot-card">
+              <div class="small muted">Total Actual Amount</div>
+              <div id="totalActualAmt">₹0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create New Service Modal -->
+    <div
+      id="modalBackdrop"
+      class="modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal card" role="document">
+        <h3>Create New Service</h3>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 10px">
+          Fill required fields
+        </div>
+        <div class="row-grid">
+          <label class="full">
+            <div class="small muted">Service Name *</div>
+            <input
+              id="newName"
+              class="input"
+              type="text"
+              placeholder="e.g., Wheel Alignment"
+            />
+          </label>
+          <label class="full">
+            <div class="small muted">Description *</div>
+            <textarea
+              id="newDesc"
+              class="input"
+              rows="3"
+              placeholder="Description"
+            ></textarea>
+          </label>
+          <label>
+            <div class="small muted">Estimated Hours (HH:MM)</div>
+            <input id="newHrs" class="input" placeholder="e.g., 1:30" />
+          </label>
+          <label>
+            <div class="small muted">Estimated Amount (Currency) *</div>
+            <input id="newAmt" class="input" placeholder="e.g., 250.00" />
+          </label>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+          "
+        >
+          <button id="cancelModal" class="btn ghost">Cancel</button>
+          <button id="saveServiceBtn" class="btn">Save Service</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <script>
+      /* ===========================
+   Utilities & Helpers
+   =========================== */
+
+      const Q = (selector) => document.querySelector(selector);
+      const QR = (selector) => Array.from(document.querySelectorAll(selector));
+
+      function deepClone(v) {
+        return JSON.parse(JSON.stringify(v));
+      }
+
+      function decimalToHHMM(dec) {
+        const hrs = Math.floor(dec);
+        const mins = Math.round((dec - hrs) * 60);
+        return `${String(hrs)}:${String(mins).padStart(2, "0")}`;
+      }
+      function hhmmToDecimal(hhmm) {
+        if (!hhmm) return 0;
+        const parts = String(hhmm)
+          .split(":")
+          .map((p) => parseInt(p || 0, 10));
+        if (parts.length === 1) return Number(parts[0] || 0);
+        const hrs = parts[0] || 0;
+        const mins = parts[1] || 0;
+        return +(hrs + mins / 60);
+      }
+      function formatCurrency(val) {
+        try {
+          const num = Number(val || 0);
+          return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2,
+          }).format(num);
+        } catch (e) {
+          return val;
+        }
+      }
+      function formatTwoDecimals(val) {
+        const n = Number(val || 0);
+        if (Number.isNaN(n)) return "0.00";
+        return n.toFixed(2);
+      }
+
+      /* Debounce helper */
+      function debounce(fn, wait = 600) {
+        let t;
+        return function (...args) {
+          clearTimeout(t);
+          t = setTimeout(() => fn.apply(this, args), wait);
+        };
+      }
+
+      /* Toasts */
+      function toast(msg, type = "success") {
+        const id = "t" + Date.now();
+        const el = document.createElement("div");
+        el.className = "toast " + (type === "error" ? "error" : "success");
+        el.id = id;
+        el.textContent = msg;
+        document.getElementById("toasts").appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = 0;
+          try {
+            el.remove();
+          } catch (e) {}
+        }, 3000);
+      }
+
+      /* Tiny helper used for async searching */
+      function asyncDelay(ms = 250) {
+        return new Promise((res) => setTimeout(res, ms));
+      }
+
+      /* ===========================
+   App State & Keys
+   =========================== */
+
+      const urlParams = new URLSearchParams(location.search);
+      const jobCardId = urlParams.get("jobCardId") || "JOB001";
+      const vehicleId = urlParams.get("vehicleId") || "VEH001";
+      const userId = urlParams.get("userId") || "USER001";
+      const editMode = !!urlParams.get("jobCardId"); // detect add vs edit
+      Q("#jobCardLabel").textContent = jobCardId;
+
+      const serviceTypesKey = "serviceTypesData";
+      const servicesDataKey = `servicesData_${jobCardId}`;
+      const timesheetsKey = `timesheetsData_${jobCardId}`;
+      const activeSessionsKey = `activeSessionsData_${jobCardId}`;
+      const autoSaveKey = `autoSaveJobOrder_${vehicleId}_${userId}`;
+
+      /* default seed service types if not exists */
+      if (!localStorage.getItem(serviceTypesKey)) {
+        const seed = [
+          {
+            id: "SVC001",
+            name: "Oil Change",
+            description: "Engine oil replacement",
+            estHrs: 1.0,
+            estAmt: 150.0,
+          },
+          {
+            id: "SVC002",
+            name: "Break Change",
+            description: "Break replacement",
+            estHrs: 2.0,
+            estAmt: 100.0,
+          },
+        ];
+        localStorage.setItem(serviceTypesKey, JSON.stringify(seed));
+      }
+
+      /* Services rows state */
+      let services = []; // each row uses provided schema
+      let serviceTypes = []; // loaded from localStorage
+      let timesheets = []; // loaded from localStorage
+      let activeSessions = []; // loaded from localStorage
+
+      /* Autosave */
+      const autosaveLog = (action, payload) =>
+        console.log("[Autosave]", action, payload);
+      const debouncedAutoSave = debounce(() => {
+        try {
+          const payload = {
+            jobCardId,
+            vehicleId,
+            userId,
+            services,
+            updatedAt: new Date().toISOString(),
+          };
+          localStorage.setItem(autoSaveKey, JSON.stringify(payload));
+          autosaveLog("autosave_save", payload);
+          toast("Autosaved", "success");
+        } catch (e) {
+          console.error("Autosave failed", e);
+          toast("Autosave failed", "error");
+        }
+      }, 700);
+
+      /* ===========================
+   Initialization: load data
+   =========================== */
+
+      async function init() {
+        try {
+          // spinner shown by default
+          await asyncDelay(300); // small wait for nice UX
+          // load service types, services (edit mode), timesheets, active sessions
+          serviceTypes = JSON.parse(
+            localStorage.getItem(serviceTypesKey) || "[]"
+          );
+          timesheets = JSON.parse(localStorage.getItem(timesheetsKey) || "[]");
+          activeSessions = JSON.parse(
+            localStorage.getItem(activeSessionsKey) || "[]"
+          );
+          const savedServices = JSON.parse(
+            localStorage.getItem(servicesDataKey) || "null"
+          );
+
+          if (savedServices && savedServices.length) {
+            services = deepClone(savedServices);
+          } else {
+            // start with single empty row
+            services = [emptyRow()];
+          }
+
+          // compute derived info for rows (RT/OT/Actual)
+          computeAllHoursFromTimesheets();
+
+          // render
+          Q("#loading").style.display = "none";
+          Q("#app").style.display = "block";
+          renderRows();
+          updateTotals();
+        } catch (e) {
+          console.error(e);
+          Q("#loading").style.display = "none";
+          Q("#app").style.display = "block";
+          toast("Failed to initialize data", "error");
+        }
+      }
+
+      /* Helper: empty row */
+      function emptyRow() {
+        return {
+          id: "row_" + Math.random().toString(36).slice(2, 9),
+          serviceType: "",
+          serviceDescription: "",
+          serviceApproxHrs: 0,
+          serviceApproxCost: 0,
+          serviceActualCost: 0,
+          serviceActualHrs: 0,
+          serviceRT: 0,
+          serviceOT: 0,
+          isNewService: false,
+          hasUserChanged: false,
+          modifiedFields: [],
+        };
+      }
+
+      /* ===========================
+   Timesheet Computation
+   =========================== */
+
+      function computeAllHoursFromTimesheets() {
+        // Reset RT/OT/Actual hours
+        services.forEach((s) => {
+          s.serviceRT = 0;
+          s.serviceOT = 0;
+          s.serviceActualHrs = 0;
+        });
+
+        // timesheets expected to have: { serviceId, workerId, rtHrs, otHrs, durationDecimal, currentStatus }
+        timesheets
+          .filter((t) => t.currentStatus !== "REJECTED")
+          .forEach((t) => {
+            // match row by serviceType id or name; strategy: t.serviceTypeId or t.serviceName
+            const match = services.find(
+              (s) =>
+                s.serviceType === t.serviceTypeId ||
+                s.serviceDescription === t.serviceName
+            );
+            if (match) {
+              match.serviceRT = +(
+                match.serviceRT + Number(t.rtHrs || 0)
+              ).toFixed(2);
+              match.serviceOT = +(
+                match.serviceOT + Number(t.otHrs || 0)
+              ).toFixed(2);
+              match.serviceActualHrs = +(
+                match.serviceActualHrs + Number(t.durationDecimal || 0)
+              ).toFixed(2);
+            }
+          });
+      }
+
+      /* ===========================
+   Row Render & behavior
+   =========================== */
+
+      function renderRows() {
+        const tbody = Q("#rows");
+        tbody.innerHTML = "";
+        services.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          tr.className = "row";
+          // We'll render in table cells; adapts with CSS to mobile stacks
+          // Task cell (async creatable dropdown)
+          const taskCell = document.createElement("td");
+          taskCell.className = "cell";
+          taskCell.setAttribute("data-label", "Task");
+          const selectWrap = document.createElement("div");
+          selectWrap.className = "select-wrap";
+          const searchInput = document.createElement("input");
+          searchInput.className = "select-input";
+          searchInput.placeholder = "Search or create service...";
+          searchInput.value = getServiceNameById(row.serviceType) || "";
+          searchInput.addEventListener("input", async (e) => {
+            // show dropdown
+            await showSearchList(selectWrap, searchInput, row, idx);
+          });
+          searchInput.addEventListener("focus", async (e) => {
+            await showSearchList(selectWrap, searchInput, row, idx);
+          });
+          selectWrap.appendChild(searchInput);
+          // append search list container (will be filled dynamically)
+          const listContainer = document.createElement("div");
+          listContainer.className = "search-list";
+          listContainer.style.display = "none";
+          selectWrap.appendChild(listContainer);
+          taskCell.appendChild(selectWrap);
+
+          // Description cell (readonly)
+          const descCell = document.createElement("td");
+          descCell.className = "cell";
+          descCell.setAttribute("data-label", "Description");
+          const descInput = document.createElement("div");
+          descInput.className = "muted small";
+          descInput.textContent = row.serviceDescription || "";
+          descCell.appendChild(descInput);
+
+          // Est Hrs
+          const estHrsCell = document.createElement("td");
+          estHrsCell.className = "cell";
+          estHrsCell.setAttribute("data-label", "Est Hrs");
+          estHrsCell.textContent = formatTwoDecimals(row.serviceApproxHrs);
+          // Est Amt
+          const estAmtCell = document.createElement("td");
+          estAmtCell.className = "cell";
+          estAmtCell.setAttribute("data-label", "Est Amt");
+          estAmtCell.textContent = formatCurrency(row.serviceApproxCost);
+
+          // RT Hrs
+          const rtCell = document.createElement("td");
+          rtCell.className = "cell";
+          rtCell.setAttribute("data-label", "RT Hrs");
+          rtCell.textContent = formatTwoDecimals(row.serviceRT || 0);
+
+          // OT Hrs
+          const otCell = document.createElement("td");
+          otCell.className = "cell";
+          otCell.setAttribute("data-label", "OT Hrs");
+          otCell.textContent = formatTwoDecimals(row.serviceOT || 0);
+
+          // Act Hrs
+          const actHrsCell = document.createElement("td");
+          actHrsCell.className = "cell";
+          actHrsCell.setAttribute("data-label", "Act Hrs");
+          actHrsCell.textContent = formatTwoDecimals(row.serviceActualHrs || 0);
+
+          // Act Amt editable
+          const actAmtCell = document.createElement("td");
+          actAmtCell.className = "cell";
+          actAmtCell.setAttribute("data-label", "Act Amt");
+          const actAmtInput = document.createElement("input");
+          actAmtInput.className = "input";
+          actAmtInput.value = formatTwoDecimals(row.serviceActualCost || 0);
+          actAmtInput.addEventListener("input", (e) => {
+            // allow numeric and dot
+            const cleaned = e.target.value.replace(/[^\d.]/g, "");
+            e.target.value = cleaned;
+          });
+          actAmtInput.addEventListener("blur", (e) => {
+            const v = e.target.value.trim();
+            if (v === "") {
+              row.serviceActualCost = 0;
+              e.target.value = formatTwoDecimals(0);
+            } else {
+              const num = Number(Number(v).toFixed(2));
+              if (Number.isNaN(num)) {
+                toast("Invalid amount", "error");
+                e.target.value = formatTwoDecimals(0);
+                row.serviceActualCost = 0;
+              } else {
+                row.serviceActualCost = num;
+                e.target.value = formatTwoDecimals(num);
+              }
+            }
+            debouncedRowChange(idx, "serviceActualCost");
+            updateTotals();
+          });
+          actAmtCell.appendChild(actAmtInput);
+
+          // Action cell (delete icon)
+          const actionCell = document.createElement("td");
+          actionCell.className = "cell";
+          actionCell.setAttribute("data-label", "Action");
+          const delBtn = document.createElement("button");
+          delBtn.className = "icon-btn";
+          delBtn.title = "Delete";
+          delBtn.innerHTML = "&#128465;"; // trash
+          // deletion rules:
+          const cannotDeleteBecauseHours =
+            row.serviceActualHrs && Number(row.serviceActualHrs) > 0;
+          const cannotDeleteBecauseActiveSession =
+            activeSessions && activeSessions.length > 0;
+          if (cannotDeleteBecauseHours || cannotDeleteBecauseActiveSession) {
+            delBtn.disabled = true;
+            const tooltip = cannotDeleteBecauseHours
+              ? "Cannot delete: actual hours > 0"
+              : "Cannot delete: active session exists";
+            const wrap = document.createElement("div");
+            wrap.className = "tooltip";
+            wrap.setAttribute("data-tooltip", tooltip);
+            wrap.appendChild(delBtn);
+            actionCell.appendChild(wrap);
+          } else {
+            delBtn.addEventListener("click", () => {
+              const confirmed = confirm(
+                "Delete this row? This action cannot be undone."
+              );
+              if (!confirmed) return;
+              services.splice(idx, 1);
+              if (services.length === 0) services.push(emptyRow());
+              renderRows();
+              updateTotals();
+              scheduleAutoSave("delete_row", { idx });
+            });
+            actionCell.appendChild(delBtn);
+          }
+
+          // Append all cells to row
+          tr.appendChild(taskCell);
+          tr.appendChild(descCell);
+          tr.appendChild(estHrsCell);
+          tr.appendChild(estAmtCell);
+          tr.appendChild(rtCell);
+          tr.appendChild(otCell);
+          tr.appendChild(actHrsCell);
+          tr.appendChild(actAmtCell);
+          tr.appendChild(actionCell);
+
+          // last-row add icon only on last row
+          if (idx === services.length - 1) {
+            const addBtn = document.createElement("button");
+            addBtn.className = "icon-btn";
+            addBtn.title = "Add Row";
+            addBtn.innerHTML = "+";
+            addBtn.addEventListener("click", () => {
+              services.push(emptyRow());
+              renderRows();
+              updateTotals();
+              scheduleAutoSave("add_row", {});
+            });
+            const tdAdd = document.createElement("td");
+            tdAdd.className = "cell";
+            tdAdd.appendChild(addBtn);
+            tr.appendChild(tdAdd); // This will create additional cell but it's fine for wide layouts
+          }
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* Debounced single row update */
+      const debouncedRowChange = debounce((rowIndex, field) => {
+        try {
+          const row = services[rowIndex];
+          row.hasUserChanged = true;
+          if (!row.modifiedFields.includes(field))
+            row.modifiedFields.push(field);
+          scheduleAutoSave("edit_row", { rowIndex, field });
+        } catch (e) {
+          console.error(e);
+        }
+      }, 400);
+
+      /* Schedule autosave wrapper with logs */
+      function scheduleAutoSave(action, payload) {
+        try {
+          autosaveLog(action, payload);
+          // deep clone services to store history if needed
+          debouncedAutoSave();
+        } catch (e) {
+          console.error("scheduleAutoSave failed", e);
+          toast("Autosave scheduling failed", "error");
+        }
+      }
+
+      /* ===========================
+   Task Selector: Async + Creatable
+   =========================== */
+
+      async function showSearchList(container, inputElem, row, rowIndex) {
+        const list =
+          container.querySelector(".search-list") ||
+          container.querySelector(":scope > .search-list");
+        if (!list) return;
+        list.style.display = "block";
+        list.innerHTML =
+          '<div style="padding:10px;color:var(--muted)">Searching...</div>';
+        const query = inputElem.value.trim().toLowerCase();
+        await asyncDelay(200); // simulate async
+        // options must exclude already selected service types
+        const selectedTypeIds = services
+          .map((s, i) => (i === rowIndex ? null : s.serviceType))
+          .filter(Boolean);
+        let options = serviceTypes.filter(
+          (st) => !selectedTypeIds.includes(st.id)
+        );
+        if (query) {
+          options = options.filter(
+            (o) =>
+              o.name.toLowerCase().includes(query) ||
+              o.description.toLowerCase().includes(query)
+          );
+        }
+        list.innerHTML = "";
+        if (options.length === 0) {
+          const noEl = document.createElement("div");
+          noEl.className = "search-item";
+          noEl.textContent = "No services found";
+          list.appendChild(noEl);
+
+          // show create new option
+          const createEl = document.createElement("div");
+          createEl.className = "search-item";
+          createEl.style.fontWeight = "600";
+          createEl.textContent = `Create new service: '${
+            inputElem.value.trim() || ""
+          }'`;
+          createEl.addEventListener("click", () => {
+            // open modal and prefill name
+            openCreateModal(inputElem.value.trim() || "");
+            // store a temp pointer to the row that triggered creation
+            container.dataset.createForRow = rowIndex;
+            list.style.display = "none";
+          });
+          list.appendChild(createEl);
+          return;
+        }
+        options.forEach((opt) => {
+          const el = document.createElement("div");
+          el.className = "search-item";
+          el.innerHTML = `<div style="font-weight:600">${escapeHtml(
+            opt.name
+          )}</div><div class="small muted">${escapeHtml(
+            opt.description
+          )}</div>`;
+          el.addEventListener("click", () => {
+            // set row values
+            row.serviceType = opt.id;
+            row.serviceDescription = opt.description || "";
+            row.serviceApproxHrs = Number(opt.estHrs || 0);
+            row.serviceApproxCost = Number(opt.estAmt || 0);
+            row.isNewService = false;
+            // compute hours from timesheets again
+            computeAllHoursFromTimesheets();
+            renderRows();
+            updateTotals();
+            scheduleAutoSave("select_service", { rowIndex, selected: opt.id });
+          });
+          list.appendChild(el);
+        });
+      }
+
+      /* Escape helper for insertion */
+      function escapeHtml(s) {
+        return String(s || "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[m])
+        );
+      }
+
+      /* ===========================
+   Create New Service Modal
+   =========================== */
+
+      function openCreateModal(prefillName = "") {
+        Q("#newName").value = prefillName || "";
+        Q("#newDesc").value = "";
+        Q("#newHrs").value = "";
+        Q("#newAmt").value = "";
+        Q("#modalBackdrop").style.display = "flex";
+        Q("#newName").focus();
+      }
+
+      Q("#cancelModal").addEventListener("click", () => {
+        Q("#modalBackdrop").style.display = "none";
+      });
+
+      Q("#saveServiceBtn").addEventListener("click", () => {
+        try {
+          const name = Q("#newName").value.trim();
+          const desc = Q("#newDesc").value.trim();
+          const hrsStr = Q("#newHrs").value.trim();
+          const amtStr = Q("#newAmt").value.trim();
+
+          if (!name) {
+            toast("Name is required", "error");
+            return;
+          }
+          if (!desc) {
+            toast("Description required", "error");
+            return;
+          }
+          if (!amtStr || Number.isNaN(Number(amtStr))) {
+            toast("Valid amount required", "error");
+            return;
+          }
+
+          const estHrs = hhmmToDecimal(hrsStr);
+          const estAmt = Number(Number(amtStr).toFixed(2));
+
+          // create new service object with unique id
+          const newId = "SVC" + String(Date.now()).slice(-6);
+          const newService = {
+            id: newId,
+            name,
+            description: desc,
+            estHrs,
+            estAmt,
+          };
+          // save to localStorage
+          const prev = JSON.parse(
+            localStorage.getItem(serviceTypesKey) || "[]"
+          );
+          prev.push(newService);
+          try {
+            localStorage.setItem(serviceTypesKey, JSON.stringify(prev));
+            serviceTypes = prev;
+            toast("Service created", "success");
+          } catch (e) {
+            console.error(e);
+            toast("Failed to save new service", "error");
+            return;
+          }
+
+          // auto-select in row that opened modal if exists
+          const creatorRowIdx =
+            document.querySelector(".select-wrap")?.dataset?.createForRow;
+          let targetIdx =
+            creatorRowIdx !== undefined
+              ? Number(creatorRowIdx)
+              : services.length - 1;
+          if (Number.isNaN(targetIdx)) targetIdx = services.length - 1;
+          // ensure valid index
+          if (targetIdx < 0 || targetIdx >= services.length)
+            targetIdx = services.length - 1;
+          // assign row fields
+          const row = services[targetIdx];
+          row.serviceType = newId;
+          row.serviceDescription = desc;
+          row.serviceApproxHrs = estHrs;
+          row.serviceApproxCost = estAmt;
+          row.isNewService = true;
+          // close modal
+          Q("#modalBackdrop").style.display = "none";
+          renderRows();
+          updateTotals();
+          scheduleAutoSave("create_service_and_select", {
+            newService,
+            targetIdx,
+          });
+        } catch (e) {
+          console.error(e);
+          toast("Unexpected error creating service", "error");
+        }
+      });
+
+      /* ===========================
+   Totals Calculation
+   =========================== */
+
+      function calculateTotals() {
+        const totals = {
+          estHrs: 0,
+          rtHrs: 0,
+          otHrs: 0,
+          actualHrs: 0,
+          actualAmt: 0,
+        };
+        services.forEach((s) => {
+          totals.estHrs += Number(s.serviceApproxHrs || 0);
+          totals.rtHrs += Number(s.serviceRT || 0);
+          totals.otHrs += Number(s.serviceOT || 0);
+          totals.actualHrs += Number(s.serviceActualHrs || 0);
+          totals.actualAmt += Number(s.serviceActualCost || 0);
+        });
+        // round
+        Object.keys(totals).forEach((k) => (totals[k] = +totals[k].toFixed(2)));
+        return totals;
+      }
+
+      function updateTotals() {
+        const t = calculateTotals();
+        Q("#totalEstHrs").textContent = formatTwoDecimals(t.estHrs);
+        Q("#totalRTHrs").textContent = formatTwoDecimals(t.rtHrs);
+        Q("#totalOTHrs").textContent = formatTwoDecimals(t.otHrs);
+        Q("#totalActualHrs").textContent = formatTwoDecimals(t.actualHrs);
+        Q("#totalActualAmt").textContent = formatCurrency(t.actualAmt);
+      }
+
+      /* ===========================
+   Save Now button (manual)
+   =========================== */
+
+      Q("#saveNow").addEventListener("click", () => {
+        try {
+          const payload = {
+            jobCardId,
+            vehicleId,
+            userId,
+            services,
+            savedAt: new Date().toISOString(),
+          };
+          localStorage.setItem(servicesDataKey, JSON.stringify(services));
+          toast("Saved services", "success");
+          autosaveLog("manual_save", payload);
+        } catch (e) {
+          console.error(e);
+          toast("Save failed", "error");
+        }
+      });
+
+      /* Add row button */
+      Q("#addRowBtn").addEventListener("click", () => {
+        services.push(emptyRow());
+        renderRows();
+        scheduleAutoSave("add_row_click", {});
+      });
+
+      /* ===========================
+   Utility to get service name by id
+   =========================== */
+      function getServiceNameById(id) {
+        if (!id) return "";
+        const found = serviceTypes.find((s) => s.id === id);
+        return found ? found.name : id;
+      }
+
+      /* ===========================
+   Listen for outside clicks to close search lists
+   =========================== */
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".select-wrap")) {
+          QR(".search-list").forEach((el) => {
+            el.style.display = "none";
+          });
+          QR(".select-wrap").forEach((s) => {
+            delete s.dataset.createForRow;
+          });
+        }
+      });
+
+      /* ===========================
+   Initialization call
+   =========================== */
+      init();
+
+      /* ===========================
+   For debug: expose some helpers on window
+   =========================== */
+      window.__SM = {
+        getState: () =>
+          deepClone({ services, serviceTypes, timesheets, activeSessions }),
+        saveServicesToLS: () =>
+          localStorage.setItem(servicesDataKey, JSON.stringify(services)),
+        loadServiceTypes: () =>
+          (serviceTypes = JSON.parse(
+            localStorage.getItem(serviceTypesKey) || "[]"
+          )),
+        triggerComputeTimesheets: () => {
+          timesheets = JSON.parse(localStorage.getItem(timesheetsKey) || "[]");
+          computeAllHoursFromTimesheets();
+          renderRows();
+          updateTotals();
+        },
+      };
+    </script>
+  </body>
+</html>
